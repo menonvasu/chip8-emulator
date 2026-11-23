@@ -1,0 +1,51 @@
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Build Directories
+/build/
+/cmake-build-*/
+/out/
+/bin/
+/Debug/
+/Release/
+/x64/
+/x86/
+
+# Visual Studio 
+.vs/
+*.vcxproj.user
+*.suo
+*.user
+*.sln.docstates
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# CHIP-8 ROMs 
+*.ch8
+*.rom
+!roms/test_*.ch8
