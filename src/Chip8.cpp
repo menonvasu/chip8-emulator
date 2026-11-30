@@ -65,3 +65,53 @@ Chip8::Chip8()
   // Initialize RNG
   randByte = std::uniform_int_distribution<int>(0, 255U);
 }
+
+// ------------------------ Instructions ------------------------------
+
+void Chip8::OP_NULL() {}
+
+void Chip8::OP_00E0() {
+  // set video mem to 0(clear)
+  memset(video, 0, sizeof(video));
+}
+
+void Chip8::OP_00EE() {
+  // subtract 1 from sp and set pc to address at top of stack
+  --sp;
+  pc = stack[sp];
+}
+
+void Chip8::OP_1nnn() {
+  // jump to location nnn
+  uint16_t address = opcode & 0x0FFFu;
+  pc = address;
+}
+
+void Chip8::OP_2nnn() {
+  // call subroutine at nnn
+  uint16_t address = opcode & 0x0FFFu;
+
+  stack[sp] = pc;
+  ++sp;
+  pc = address;
+}
+
+void Chip8::OP_3xkk() {
+  // skip next instruction (pc+=2) if Vx == kk
+  uint8_t Vx = (opcode & 0x0F00u) >> 8u;
+  uint8_t byte = opcode & 0x00FFu;
+
+  if (registers[Vx] == byte) {
+    pc += 2;
+  }
+}
+
+void Chip8::OP_4xkk() {
+  // skip next instruction if Vx != kk
+  uint8_t Vx = (opcode & 0x0F00u) >> 8u;
+  uint8_t byte = opcode & 0x00FFu;
+
+  if (registers[Vx] != byte) {
+    pc += 2;
+  }
+}
