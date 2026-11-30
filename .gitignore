@@ -49,3 +49,4 @@ Thumbs.db
 *.ch8
 *.rom
 !roms/test_*.ch8
+.aider*
