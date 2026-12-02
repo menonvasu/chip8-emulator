@@ -17,10 +17,18 @@ public:
   // loads contents of ROM file
   void LoadROM(char const *filename);
 
+  // fetch, decode, execute cycle
+  void Cycle();
+
   uint8_t keypad[KEY_COUNT]{};
   uint32_t video[VIDEO_WIDTH * VIDEO_HEIGHT]{};
 
 private:
+  void Table0();
+  void Table8();
+  void TableE();
+  void TableF();
+
   // Do nothing
   void OP_NULL();
 
@@ -138,4 +146,12 @@ private:
 
   std::default_random_engine randGen;
   std::uniform_int_distribution<int> randByte;
+
+  // table containing function pointers
+  using Chip8Func = void(Chip8::*)();
+  Chip8Func table[0xF + 1];
+  Chip8Func table0[0xE + 1];
+  Chip8Func table8[0xE + 1];
+  Chip8Func tableE[0xE + 1];
+  Chip8Func tableF[0x65 + 1];
 };
