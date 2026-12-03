@@ -168,6 +168,21 @@ void Chip8::Cycle()
   }
 }
 
+void Chip8::Reset()
+{
+  pc = START_ADDRESS;
+  opcode = 0;
+  index = 0;
+  sp = 0;
+  delayTimer = 0;
+  soundTimer = 0;
+
+  std::memset(registers, 0, sizeof(registers));
+  std::memset(stack, 0, sizeof(stack));
+  std::memset(keypad, 0, sizeof(keypad));
+  std::memset(video, 0, sizeof(video));
+}
+
 // ------------------------ Instructions ------------------------------
 
 void Chip8::OP_NULL() {}
@@ -417,7 +432,15 @@ void Chip8::OP_Dxyn()
     for (unsigned int col = 0; col < 8; ++col)
     {
       uint8_t spritePixel = spriteByte & (0x80u >> col);
-      uint32_t* screenPixel = &video[(yPos + row) * VIDEO_WIDTH + (xPos + col)];
+
+      unsigned int drawX = xPos + col;
+      unsigned int drawY = yPos + row;
+
+      if (drawX >= VIDEO_WIDTH || drawY >= VIDEO_HEIGHT)
+      {
+        continue;
+      }
+      uint32_t* screenPixel = &video[drawY * VIDEO_WIDTH + drawX];
 
       // Sprite pixel is on
       if (spritePixel)
@@ -542,7 +565,7 @@ void Chip8::OP_Fx55()
   // Store registers V0 through Vx in memory starting at location I
   uint8_t Vx = (opcode & 0x0F00u) >> 8u;
 
-  for (uint8_t i = 0; i < Vx; ++i)
+  for (uint8_t i = 0; i <= Vx; ++i)
   {
     memory[index + i] = registers[i];
   }
@@ -553,7 +576,7 @@ void Chip8::OP_Fx65()
   // Read registers V0 through Vx from memory starting at location I
   uint8_t Vx = (opcode & 0x0F00u) >> 8u;
 
-  for (uint8_t i = 0; i < Vx; ++i)
+  for (uint8_t i = 0; i <= Vx; ++i)
   {
     registers[i] = memory[index + i];
   }

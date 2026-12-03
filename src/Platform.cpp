@@ -82,8 +82,8 @@ Platform::Platform(char const* title, int windowWidth, int windowHeight, int tex
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
   // set texture filtering parameters
-  glTextureParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-  glTextureParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
   // generate texture image
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, textureWidth, textureHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
@@ -121,11 +121,11 @@ void Platform::Update(void const* buffer, int pitch)
 
   shader->use();
   glBindVertexArray(VAO);
-  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_BYTE, 0);
+  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
   glfwSwapBuffers(window);
 }
 
-bool Platform::ProcessInput(uint8_t* keys)
+bool Platform::ProcessInput(uint8_t* keys, bool& reset)
 {
   glfwPollEvents();
   if(glfwWindowShouldClose(window) || glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
@@ -133,6 +133,12 @@ bool Platform::ProcessInput(uint8_t* keys)
     glfwSetWindowShouldClose(window, true);
     return true;
   }
+
+  // Edge trigger for reset so holding down doesn't continually reset
+  static bool resetWasPressed = false;
+  bool resetIsPressed = (glfwGetKey(window, GLFW_KEY_5) == GLFW_PRESS);
+  reset = (resetIsPressed && !resetWasPressed);
+  resetWasPressed = resetIsPressed;
 
   constexpr std::array<int, 16> keyMap{
     GLFW_KEY_X, //0x0

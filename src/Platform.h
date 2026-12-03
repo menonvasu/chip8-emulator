@@ -17,7 +17,7 @@ public:
   // render step
   void Update(void const* buffer, int pitch);
   // input step
-  bool ProcessInput(uint8_t* keys);
+  bool ProcessInput(uint8_t* keys, bool& reset);
 
 private:
   GLFWwindow* window{};

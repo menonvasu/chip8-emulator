@@ -20,6 +20,8 @@ public:
   // fetch, decode, execute cycle
   void Cycle();
 
+  void Reset();
+
   uint8_t keypad[KEY_COUNT]{};
   uint32_t video[VIDEO_WIDTH * VIDEO_HEIGHT]{};
 

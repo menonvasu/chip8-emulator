@@ -10,6 +10,7 @@ find_package(OpenGL REQUIRED)
 add_executable(chip8
 	src/main.cpp
 	src/Chip8.cpp
+  src/Platform.cpp
 	common/glad/glad.c
 )
 
@@ -23,4 +24,10 @@ target_include_directories(chip8 PRIVATE
 target_link_libraries(chip8 PRIVATE 
 	"${CMAKE_CURRENT_SOURCE_DIR}/dependencies/lib/glfw3.lib"
 	OpenGL::GL
+)
+
+add_custom_command(TARGET chip8 POST_BUILD
+	COMMAND ${CMAKE_COMMAND} -E copy_directory
+	"${CMAKE_CURRENT_SOURCE_DIR}/common/shader"
+	"$<TARGET_FILE_DIR:chip8>/common/shader"
 )
