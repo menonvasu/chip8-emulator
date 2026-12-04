@@ -50,3 +50,5 @@ Thumbs.db
 *.rom
 !roms/test_*.ch8
 .aider*
+
+compile_commands.json
