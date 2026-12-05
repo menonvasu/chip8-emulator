@@ -154,18 +154,6 @@ void Chip8::Cycle()
 
   // Decode and execute
   (this->*table[(opcode & 0xF000) >> 12u])();
-
-  // Decrement delay timer if its been set
-  if (delayTimer > 0)
-  {
-    --delayTimer;
-  }
-
-  // Decrement sound timer if its been set
-  if (soundTimer > 0)
-  {
-    --soundTimer;
-  }
 }
 
 void Chip8::Reset()

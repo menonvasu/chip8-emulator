@@ -27,6 +27,9 @@ int main(int argc, char* argv[]) {
   
   // get last cycle time
   auto lastCycleTime = std::chrono::high_resolution_clock::now();
+  auto lastTimerTime = lastCycleTime;
+  constexpr float timerIntervalMS = 1000.0f / 60.0f; //16.67 ms ~60Hz
+                                                     //
   bool quit = false;
 
   while (!quit)
@@ -39,21 +42,31 @@ int main(int argc, char* argv[]) {
     {
       chip8.Reset();
       chip8.LoadROM(romFilename);
+      audio.SetBeeping(false);
     }
 
     // get current time and delta time
     auto currentTime = std::chrono::high_resolution_clock::now();
-    float dt = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - lastCycleTime).count();
 
-    if (dt > cycleDelay)
+    // CPU clock
+    float cycleDt = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - lastCycleTime).count();
+    if (cycleDt > cycleDelay)
     {
       // update last cycle time based on difference
-      lastCycleTime = currentTime;
- 
+      lastCycleTime = currentTime; 
       chip8.Cycle();
+    }
+
+    // 60Hz hardware clock (Timers, Sound, Display)
+    float timerDt = std::chrono::duration<float, std::chrono::milliseconds::period>(currentTime - lastTimerTime).count();
+    if (timerDt >= timerIntervalMS)
+    {
+      lastTimerTime = currentTime;
+  
+      if (chip8.delayTimer > 0) --chip8.delayTimer;
+      if (chip8.soundTimer > 0) --chip8.soundTimer;
 
       audio.SetBeeping(chip8.soundTimer > 0);
-
       platform.Update(chip8.video, videoPitch);
     }
   }
