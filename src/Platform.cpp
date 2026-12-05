@@ -5,6 +5,9 @@
 #include <gl/gl.h>
 #include <iostream>
 #include <array>
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl3.h"
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
@@ -89,6 +92,13 @@ Platform::Platform(char const* title, int windowWidth, int windowHeight, int tex
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, textureWidth, textureHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
   shader->use();
   shader->setInt("screenTexture", 0);
+
+  // initialize Dear ImGui context & GLFW/OpenGL3 backends
+  IMGUI_CHECKVERSION();
+  ImGui::CreateContext();
+  ImGui::StyleColorsDark();
+  ImGui_ImplGlfw_InitForOpenGL(window, true);
+  ImGui_ImplOpenGL3_Init("#version 330");
 }
 
 Platform::~Platform()
@@ -97,6 +107,10 @@ Platform::~Platform()
   glDeleteBuffers(1, &VBO);
   glDeleteBuffers(1, &EBO);
   glDeleteTextures(1, &textureID);
+  
+  ImGui_ImplOpenGL3_Shutdown();
+  ImGui_ImplGlfw_Shutdown();
+  ImGui::DestroyContext();
 
   if (shader)
   {
@@ -110,7 +124,7 @@ Platform::~Platform()
   glfwTerminate();
 }
 
-void Platform::Update(void const* buffer, int pitch)
+void Platform::Update(void const* buffer, int pitch, const std::function<void()>& drawUI)
 {
   // activate and bind texture
   glActiveTexture(GL_TEXTURE0);
@@ -122,6 +136,20 @@ void Platform::Update(void const* buffer, int pitch)
   shader->use();
   glBindVertexArray(VAO);
   glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+  
+  // render Dear ImGui overlay on top
+  ImGui_ImplOpenGL3_NewFrame();
+  ImGui_ImplGlfw_NewFrame();
+  ImGui::NewFrame();
+
+  if (drawUI)
+  {
+    drawUI();
+  }
+
+  ImGui::Render();
+  ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
   glfwSwapBuffers(window);
 }
 

@@ -27,6 +27,13 @@ public:
   uint8_t soundTimer{};
   uint8_t delayTimer{};
 
+  uint8_t GetRegister(unsigned int i) const { return registers[i]; }
+  uint16_t GetIndex() const { return index; }
+  uint16_t GetPC() const { return pc; }
+  uint8_t GetSP() const { return sp; }
+  uint16_t GetStack(unsigned int i) const { return stack[i]; }
+  uint16_t GetOpcode() const { return opcode; }
+
 private:
   void Table0();
   void Table8();

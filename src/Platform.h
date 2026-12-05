@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 
 struct GLFWwindow;
@@ -15,7 +16,8 @@ public:
   Platform& operator=(const Platform&) = delete;
 
   // render step
-  void Update(void const* buffer, int pitch);
+  void Update(void const* buffer, int pitch, const std::function<void()>& drawUI = nullptr);
+
   // input step
   bool ProcessInput(uint8_t* keys, bool& reset);
 
@@ -28,7 +30,6 @@ private:
   unsigned int VAO{}, VBO{}, EBO{}, textureID {};
 
   std::unique_ptr<Shader> shader;
-
 };
 
 static void framebuffer_size_callback(GLFWwindow* window, int width, int height);
