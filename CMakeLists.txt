@@ -11,6 +11,7 @@ add_executable(chip8
 	src/main.cpp
 	src/Chip8.cpp
   src/Platform.cpp
+  src/Audio.cpp
 	common/glad/glad.c
 )
 

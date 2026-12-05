@@ -1,5 +1,6 @@
 #include "Chip8.h"
 #include "Platform.h"
+#include "Audio.h"
 #include <chrono>
 #include <iostream>
 
@@ -17,6 +18,7 @@ int main(int argc, char* argv[]) {
 
   // instatiate platform
   Platform platform("Chip-8 Emulator", VIDEO_WIDTH * videoScale, VIDEO_HEIGHT * videoScale, VIDEO_WIDTH, VIDEO_HEIGHT);
+  Audio audio;
 
   Chip8 chip8;
   chip8.LoadROM(romFilename);
@@ -49,6 +51,8 @@ int main(int argc, char* argv[]) {
       lastCycleTime = currentTime;
  
       chip8.Cycle();
+
+      audio.SetBeeping(chip8.soundTimer > 0);
 
       platform.Update(chip8.video, videoPitch);
     }
