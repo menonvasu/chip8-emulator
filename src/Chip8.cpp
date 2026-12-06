@@ -267,6 +267,7 @@ void Chip8::OP_8xy1()
   uint8_t Vy = (opcode & 0x00F0u) >> 4u;
 
   registers[Vx] |= registers[Vy];
+  registers[0xF] = 0;
 }
 
 void Chip8::OP_8xy2()
@@ -276,6 +277,7 @@ void Chip8::OP_8xy2()
   uint8_t Vy = (opcode & 0x00F0u) >> 4u;
 
   registers[Vx] &= registers[Vy];
+  registers[0xF] = 0;
 }
 
 void Chip8::OP_8xy3()
@@ -285,6 +287,7 @@ void Chip8::OP_8xy3()
   uint8_t Vy = (opcode & 0x00F0u) >> 4u;
 
   registers[Vx] ^= registers[Vy];
+  registers[0xF] = 0;
 }
 
 void Chip8::OP_8xy4()
@@ -294,17 +297,10 @@ void Chip8::OP_8xy4()
   uint8_t Vy = (opcode & 0x00F0u) >> 4u;
 
   uint16_t sum = registers[Vx] + registers[Vy];
-
-  if (sum > 255u)
-  {
-    registers[0xF] = 1;
-  }
-  else
-  {
-    registers[0xF] = 0;
-  }
+  uint8_t carry = (sum > 255u) ? 1 : 0;
 
   registers[Vx] = sum & 0xFFu;
+  registers[0xF] = carry;
 }
 
 void Chip8::OP_8xy5()
@@ -313,26 +309,22 @@ void Chip8::OP_8xy5()
   uint8_t Vx = (opcode & 0x0F00u) >> 8u;
   uint8_t Vy = (opcode & 0x00F0u) >> 4u;
 
-  if (registers[Vx] >= registers[Vy])
-  {
-    registers[0xF] = 1;
-  }
-  else
-  {
-    registers[0xF] = 0;
-  }
-  
+  uint8_t notBorrow = (registers[Vx] >= registers[Vy]) ? 1 : 0;
+
   registers[Vx] -= registers[Vy];
+  registers[0xF] = notBorrow;
 }
 
 void Chip8::OP_8xy6()
 {
   // If the least significant bit of Vx is 1, then VF is set to 1, otherwise 0. Then Vx is divided by 2
   uint8_t Vx = (opcode & 0x0F00u) >> 8u;
+  uint8_t Vy = (opcode & 0x00F0u) >> 4u;
 
-  registers[0xF] = (registers[Vx] & 0x1u);
-
-  registers[Vx] >>= 1;
+  uint8_t lsb = registers[Vy] & 0x1u;
+    
+  registers[Vx] = registers[Vy] >> 1;
+  registers[0xF] = lsb;
 }
 
 void Chip8::OP_8xy7()
@@ -341,26 +333,22 @@ void Chip8::OP_8xy7()
   uint8_t Vx = (opcode & 0x0F00u) >> 8u;
   uint8_t Vy = (opcode & 0x00F0u) >> 4u;
 
-  if (registers[Vy] >= registers[Vx])
-  {
-    registers[0xF] = 1;
-  }
-  else
-  {
-    registers[0xF] = 0;
-  }
+  uint8_t notBorrow = (registers[Vy] >= registers[Vx]) ? 1 : 0;
 
   registers[Vx] = registers[Vy] - registers[Vx];
+  registers[0xF] = notBorrow;
 }
 
 void Chip8::OP_8xyE()
 {
   // If the most significant bit of Vx is 1, then VF is set to 1, otherwise 0. Then Vx is multiplied by 2
   uint8_t Vx = (opcode & 0x0F00u) >> 8u;
+  uint8_t Vy = (opcode & 0x00F0u) >> 4u;
 
-  registers[0xF] = (registers[Vx] & 0x80u) >> 8u;
+  uint8_t msb = (registers[Vy] & 0x80u) >> 7u;
 
-  registers[Vx] <<= 1;
+  registers[Vx] = registers[Vy] << 1;
+  registers[0xF] = msb;
 }
 
 void Chip8::OP_9xy0()
@@ -557,6 +545,7 @@ void Chip8::OP_Fx55()
   {
     memory[index + i] = registers[i];
   }
+  index += Vx + 1;
 }
 
 void Chip8::OP_Fx65()
@@ -568,6 +557,7 @@ void Chip8::OP_Fx65()
   {
     registers[i] = memory[index + i];
   }
+  index += Vx + 1;
 }
 
 
